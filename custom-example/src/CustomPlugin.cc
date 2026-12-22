@@ -39,7 +39,7 @@ CustomPlugin::CustomPlugin(QObject* parent)
 {
     qCDebug(CustomLog) << this;
 
-    _showAdvancedUI = false;
+    _showAdvancedUI = true;
     (void) connect(this, &QGCCorePlugin::showAdvancedUIChanged, this, &CustomPlugin::_advancedChanged);
 }
 
@@ -67,12 +67,12 @@ void CustomPlugin::adjustSettingMetaData(const QString& settingsGroup, FactMetaD
         // This tells QGC than when you are creating Plans while not connected to a vehicle
         // the specific firmware/vehicle the plan is for.
         if (metaData.name() == AppSettings::offlineEditingFirmwareClassName) {
-            metaData.setRawDefaultValue(QGCMAVLink::FirmwareClassPX4);
-            userVisible = false;
+            metaData.setRawDefaultValue(QGCMAVLink::FirmwareClassArduPilot);
+            userVisible = true;
             return;
         } else if (metaData.name() == AppSettings::offlineEditingVehicleClassName) {
-            metaData.setRawDefaultValue(QGCMAVLink::VehicleClassMultiRotor);
-            userVisible = false;
+            metaData.setRawDefaultValue(QGCMAVLink::VehicleClassRoverBoat);
+            userVisible = true;
             return;
         }
     }
