@@ -55,15 +55,15 @@ endif()
 # Feature Set Customization
 # ----------------------------------------------------------------------------
 
-# Single flight stack UI: only register the custom PX4-based plugin factory.
+# Keep the custom PX4 factory alongside standard ArduPilot and Betaflight.
 # All firmware plugin code is always compiled; UI adapts at runtime via
 # FirmwarePluginManager::supportedFirmwareClasses().
 set(QGC_DISABLE_APM_PLUGIN_FACTORY
-    ON
+    OFF
     CACHE BOOL "Disable APM Plugin Factory" FORCE
 )
 set(QGC_DISABLE_BETAFLIGHT_PLUGIN_FACTORY
-    ON
+    OFF
     CACHE BOOL "Disable Betaflight Plugin Factory" FORCE
 )
 
