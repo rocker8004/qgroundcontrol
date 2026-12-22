@@ -1,0 +1,60 @@
+name: Custom Example macOS
+on:
+  push:
+    branches: ['build/custom-example-macos']
+    paths: ['.github/workflows/custom-example-macos.yml', 'custom-example/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/build-setup
+        with:
+          qt-host: mac
+          qt-arch: clang_64
+          build-type: Release
+      - uses: ./.github/actions/install-dependencies
+      - uses: ./.github/actions/cmake-configure
+        with:
+          preset: macOS
+          extra-args: >-
+            -DQGC_CUSTOM_DIR=custom-example
+            -DQGC_MACOS_SIGN_WITH_IDENTITY=OFF
+            -DQGC_MACOS_UNIVERSAL_BUILD=ON
+      - name: Confirm PerimeterScan is in the build
+        working-directory: ${{ runner.temp }}/build
+        run: grep -q 'PerimeterScanComplexItem.cc' ./*.ninja ./CMakeFiles/*.ninja 2>/dev/null || grep -q 'PerimeterScanComplexItem.cc' ./*.xcodeproj/project.pbxproj
+      - uses: ./.github/actions/cmake-build
+      - name: Package and verify universal DMG
+        working-directory: ${{ runner.temp }}/build
+        run: |
+          set -euo pipefail
+          cmake --install . --config Release
+          dmg=$(find . -maxdepth 1 -name '*.dmg' -print -quit)
+          test -s "$dmg"
+          hdiutil verify "$dmg"
+          mountpoint=$(mktemp -d)
+          hdiutil attach -readonly -nobrowse -mountpoint "$mountpoint" "$dmg"
+          trap 'hdiutil detach "$mountpoint"' EXIT
+          app=$(find "$mountpoint" -maxdepth 1 -name '*.app' -print -quit)
+          exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
+          archs=$(lipo -archs "$app/Contents/MacOS/$exe")
+          echo "$archs"
+          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]]
+          shasum -a 256 "$dmg" > SHA256.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: QGC-Custom-Example-macOS-Universal
+          path: |
+            ${{ runner.temp }}/build/*.dmg
+            ${{ runner.temp }}/build/SHA256.txt
+          if-no-files-found: error
+          retention-days: 14
