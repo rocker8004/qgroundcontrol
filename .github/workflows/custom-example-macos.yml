@@ -1,7 +1,7 @@
-name: Custom Example macOS
+name: Rover Example macOS
 on:
   push:
-    branches: ['build/custom-example-macos']
+    branches: ['build/rover-example-macos']
     paths: ['.github/workflows/custom-example-macos.yml', 'custom-example/**']
   workflow_dispatch:
 permissions:
@@ -31,7 +31,7 @@ jobs:
             -DQGC_MACOS_UNIVERSAL_BUILD=ON
       - name: Confirm PerimeterScan is in the build
         working-directory: ${{ runner.temp }}/build
-        run: grep -q 'PerimeterScanComplexItem.cc' ./*.ninja ./CMakeFiles/*.ninja 2>/dev/null || grep -q 'PerimeterScanComplexItem.cc' ./*.xcodeproj/project.pbxproj
+        run: grep -q 'PerimeterScanComplexItem.cc' build.ninja
       - uses: ./.github/actions/cmake-build
       - name: Package and verify universal DMG
         working-directory: ${{ runner.temp }}/build
@@ -52,7 +52,7 @@ jobs:
           shasum -a 256 "$dmg" > SHA256.txt
       - uses: actions/upload-artifact@v7
         with:
-          name: QGC-Custom-Example-macOS-Universal
+          name: QGC-Rover-Example-macOS-Universal
           path: |
             ${{ runner.temp }}/build/*.dmg
             ${{ runner.temp }}/build/SHA256.txt
